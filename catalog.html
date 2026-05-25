@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YuBash Store — Каталог</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: #0a0a0a; color: #fff; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+        @media (max-width: 768px) { .container { padding: 0 16px; } }
+        header { background: rgba(10,10,10,0.98); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(212,175,55,0.3); }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; flex-wrap: wrap; gap: 15px; }
+        @media (max-width: 600px) { .header-flex { flex-direction: column; } }
+        .logo { font-size: 1.8rem; font-weight: 800; }
+        .logo span { color: #d4af37; }
+        .nav-links { display: flex; gap: 30px; align-items: center; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; color: #fff; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: #d4af37; }
+        .cart-icon { position: relative; background: #1a1a1a; padding: 8px 18px; border-radius: 30px; }
+        .cart-count { position: absolute; top: -6px; right: -6px; background: #d4af37; color: #000; font-size: 0.65rem; font-weight: bold; border-radius: 50%; padding: 2px 6px; }
+        .section-title { text-align: center; font-size: 2rem; font-weight: 700; margin: 50px 0 40px; }
+        .section-title span { color: #d4af37; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; margin-bottom: 60px; }
+        @media (max-width: 768px) { .product-grid { grid-template-columns: 1fr; } }
+        .product-card { background: #111; border-radius: 20px; overflow: hidden; border: 1px solid #222; transition: 0.3s; }
+        .product-card:hover { border-color: #d4af37; transform: translateY(-5px); }
+        .product-img { height: 280px; background: #1a1a1a; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .product-img img { width: 100%; height: 100%; object-fit: cover; }
+        .product-info { padding: 20px; }
+        .product-brand { font-size: 0.7rem; color: #d4af37; text-transform: uppercase; letter-spacing: 1px; }
+        .product-title { font-size: 1.1rem; font-weight: 700; margin: 10px 0; }
+        .product-price { font-size: 1.3rem; font-weight: 800; margin: 12px 0; }
+        .btn-order { width: 100%; background: #d4af37; color: #000; border: none; padding: 12px; border-radius: 40px; font-weight: 600; cursor: pointer; }
+        .btn-order:hover { background: #ffd966; }
+        footer { background: #050505; padding: 40px 0 30px; text-align: center; border-top: 1px solid #1a1a1a; }
+        .footer-links { display: flex; justify-content: center; gap: 25px; margin: 15px 0; flex-wrap: wrap; }
+        .footer-links a { color: #888; text-decoration: none; font-size: 0.8rem; }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #d4af37; color: #000; padding: 12px 20px; border-radius: 40px; font-weight: 600; opacity: 0; transition: 0.3s; z-index: 1000; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container header-flex">
+        <div class="logo">YU<span>BASH</span> STORE</div>
+        <div class="nav-links">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="cart.html" class="cart-icon"><i class="fas fa-shopping-bag"></i><span class="cart-count" id="cartCount">0</span></a>
+        </div>
+    </div>
+</header>
+<main>
+    <div class="container">
+        <div class="section-title">Наш <span>каталог</span></div>
+        <div class="product-grid" id="productGrid"></div>
+    </div>
+</main>
+<footer>
+    <div class="container">
+        <div class="logo" style="font-size:1.2rem;">YU<span style="color:#d4af37;">BASH</span> STORE</div>
+        <div class="footer-links"><a href="index.html">Главная</a><a href="catalog.html">Каталог</a><a href="cart.html">Корзина</a></div>
+        <p>© 2025 YuBash Store</p>
+    </div>
+</footer>
+<div id="toastMsg" class="toast">Товар добавлен в корзину</div>
+<script>
+    let products = [];
+    let cart = [];
+
+    function loadProducts() {
+        const saved = localStorage.getItem('yubash_products');
+        if (saved) {
+            products = JSON.parse(saved);
+        } else {
+            products = [
+                { id: 1, name: "Air Force 1", brand: "Nike", price: 390, image: "https://placehold.co/600x600/1a1a1a/d4af37?text=NIKE" },
+                { id: 2, name: "Yeezy Slide", brand: "Adidas", price: 245, image: "https://placehold.co/600x600/1a1a1a/d4af37?text=Yeezy" }
+            ];
+            saveProducts();
+        }
+        renderProducts();
+    }
+
+    function saveProducts() {
+        localStorage.setItem('yubash_products', JSON.stringify(products));
+    }
+
+    function renderProducts() {
+        const grid = document.getElementById('productGrid');
+        if (!grid) return;
+        grid.innerHTML = products.map(prod => `
+            <div class="product-card">
+                <div class="product-img"><img src="${prod.image}" alt="${prod.name}" onerror="this.src='https://placehold.co/600x600/1a1a1a/d4af37?text=NO'"></div>
+                <div class="product-info">
+                    <div class="product-brand">${prod.brand}</div>
+                    <div class="product-title">${prod.name}</div>
+                    <div class="product-price">${prod.price} <span>BYN</span></div>
+                    <button class="btn-order" onclick="addToCart(${prod.id})">В корзину</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function loadCart() {
+        const saved = localStorage.getItem('yubash_cart');
+        if (saved) cart = JSON.parse(saved);
+        updateCartCount();
+    }
+
+    function saveCart() {
+        localStorage.setItem('yubash_cart', JSON.stringify(cart));
+        updateCartCount();
+    }
+
+    function updateCartCount() {
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const countEl = document.getElementById('cartCount');
+        if (countEl) countEl.textContent = count;
+        window.dispatchEvent(new Event('storage'));
+    }
+
+    function addToCart(productId) {
+        const existing = cart.find(item => item.id === productId);
+        if (existing) {
+            existing.quantity++;
+        } else {
+            cart.push({ id: productId, quantity: 1 });
+        }
+        saveCart();
+        showToast('Товар добавлен в корзину');
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = message;
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+    }
+
+    // ⭐ ГЛАВНОЕ: Слушаем изменения от админа
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'yubash_products') {
+            console.log('🔄 Каталог обновлён администратором');
+            loadProducts();
+            showToast('Каталог обновлён');
+        }
+    });
+
+    loadProducts();
+    loadCart();
+</script>
+</body>
+</html>

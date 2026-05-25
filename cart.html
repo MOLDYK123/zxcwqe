@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>YuBash Store — Корзина</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 10px; }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 16px; }
+        }
+
+        header {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .header-flex { flex-direction: column; }
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        @media (max-width: 768px) {
+            .logo { font-size: 1.5rem; }
+        }
+
+        .logo span, .gold { color: #d4af37; }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { gap: 20px; }
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 500;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links a { font-size: 0.85rem; }
+        }
+
+        .nav-links a:hover, .nav-links a.active { color: #d4af37; }
+
+        .cart-icon {
+            position: relative;
+            background: #1a1a1a;
+            padding: 8px 16px;
+            border-radius: 40px;
+            transition: 0.3s;
+            text-decoration: none;
+            color: #fff;
+            display: inline-block;
+        }
+
+        .cart-icon:hover {
+            background: #d4af37;
+            color: #000;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #d4af37;
+            color: #000;
+            font-size: 0.7rem;
+            font-weight: bold;
+            border-radius: 50%;
+            padding: 2px 6px;
+        }
+
+        .btn-gold {
+            background: #d4af37;
+            color: #000;
+            border: none;
+            padding: 14px 32px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            border-radius: 40px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .btn-gold { padding: 12px 24px; font-size: 0.9rem; width: 100%; }
+        }
+
+        .btn-gold:hover {
+            background: #ffd966;
+            transform: scale(1.02);
+        }
+
+        .btn-outline-gold {
+            background: transparent;
+            border: 2px solid #d4af37;
+            color: #d4af37;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Montserrat', sans-serif;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .btn-outline-gold { padding: 10px 20px; font-size: 0.85rem; width: 100%; }
+        }
+
+        .btn-outline-gold:hover {
+            background: #d4af37;
+            color: #000;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 40px 0 30px;
+        }
+
+        @media (max-width: 768px) {
+            .section-title { font-size: 1.5rem; margin: 30px 0 20px; }
+        }
+
+        .cart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+            margin: 30px 0 60px;
+        }
+
+        @media (max-width: 768px) {
+            .cart-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        .cart-items {
+            background: #111;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #222;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #222;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .cart-item { flex-direction: column; text-align: center; }
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item-info {
+            flex: 2;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+        }
+
+        .cart-item-brand {
+            font-size: 0.7rem;
+            color: #d4af37;
+        }
+
+        .cart-item-price {
+            font-weight: 700;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        @media (max-width: 480px) {
+            .cart-item-actions { justify-content: center; }
+        }
+
+        .cart-item-actions button {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .cart-item-actions button:hover {
+            background: #d4af37;
+            color: #000;
+        }
+
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #d4af37;
+            text-align: right;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #aaa;
+        }
+
+        .form-container {
+            background: #0f0f0f;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 30px;
+            font-family: 'Montserrat', sans-serif;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            input, select, textarea { padding: 12px 16px; font-size: 0.9rem; }
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #d4af37;
+        }
+
+        .delivery-options, .payment-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .delivery-option, .payment-option {
+            flex: 1;
+            background: #1a1a1a;
+            padding: 12px;
+            border-radius: 40px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid #333;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .delivery-option.active, .payment-option.active {
+            border-color: #d4af37;
+            background: #d4af37;
+            color: #000;
+            font-weight: 600;
+        }
+
+        .summary {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+
+        footer {
+            background: #050505;
+            padding: 40px 0 30px;
+            text-align: center;
+            border-top: 1px solid #222;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .footer-links { gap: 15px; }
+        }
+
+        .footer-links a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        .social-icons i {
+            font-size: 1.5rem;
+            margin: 0 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        footer p {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 15px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            left: 20px;
+            background: #d4af37;
+            color: #000;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 1000;
+            text-align: center;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 769px) {
+            .toast { left: auto; max-width: none; }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            border-top-color: #d4af37;
+            animation: spin 0.6s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <div class="logo">YU<span>BASH</span> STORE</div>
+        <div class="nav-links">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="cart.html" class="active">Корзина</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="section-title">🛒 <span class="gold">Корзина</span> и оформление заказа</div>
+        
+        <div class="cart-grid">
+            <!-- Левая колонка: Товары в корзине -->
+            <div class="cart-items">
+                <h3 style="margin-bottom: 20px;">📦 Ваши товары</h3>
+                <div id="cartItemsList"></div>
+                <div class="cart-total" id="cartTotal">Итого: 0 BYN</div>
+                <button class="btn-outline-gold" onclick="clearCart()" style="margin-top: 15px; width: 100%;">Очистить корзину</button>
+            </div>
+
+            <!-- Правая колонка: Форма оформления -->
+            <div class="form-container">
+                <h3 style="margin-bottom: 20px;">📝 Данные для заказа</h3>
+                <form id="orderForm">
+                    <div class="form-group">
+                        <label>Ваше имя *</label>
+                        <input type="text" id="fullname" required placeholder="Иван Иванов">
+                    </div>
+                    <div class="form-group">
+                        <label>Телефон *</label>
+                        <input type="tel" id="phone" required placeholder="+375 29 123-45-67">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" placeholder="ivan@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Ссылка на товар (если есть)</label>
+                        <input type="text" id="productLink" placeholder="https://...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Способ доставки</label>
+                        <div class="delivery-options" id="deliveryOptions"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Способ оплаты</label>
+                        <div class="payment-options" id="paymentOptions"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Адрес / Отделение доставки *</label>
+                        <textarea id="address" rows="2" required placeholder="Город, улица, дом, квартира / номер отделения"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Комментарий к заказу (размер, цвет и т.д.)</label>
+                        <textarea id="comment" rows="2" placeholder="Напишите размер, цвет или любые пожелания"></textarea>
+                    </div>
+                    
+                    <div class="summary" id="orderSummary"></div>
+                    
+                    <button type="submit" class="btn-gold" id="submitBtn" style="width:100%;">
+                        Подтвердить заказ 📦
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <div class="logo" style="font-size: 1.3rem;">YU<span class="gold">BASH</span> STORE</div>
+        <div class="footer-links">
+            <a href="index.html">Главная</a>
+            <a href="catalog.html">Каталог</a>
+            <a href="cart.html">Корзина</a>
+            <a href="#">Отзывы</a>
+        </div>
+        <div class="social-icons">
+            <i class="fab fa-instagram"></i>
+            <i class="fab fa-telegram"></i>
+            <i class="fab fa-vk"></i>
+        </div>
+        <p>© 2025 YuBash Store — Оригинальная брендовая одежда под заказ</p>
+        <p style="font-size: 0.7rem; margin-top: 8px;">⚠️ Любой товар по предзаказу — 100% предоплата</p>
+    </div>
+</footer>
+
+<div id="toastMsg" class="toast">✅ Заказ оформлен!</div>
+
+<script>
+    const TELEGRAM_BOT_TOKEN = "8827811835:AAE121qBownpitgbH2EjZU9NR8eG1C66fg8";
+    const TELEGRAM_CHAT_ID = "5144218934";
+
+    const products = [
+        { id: 1, name: "Air Force 1", brand: "Nike", price: 390 },
+        { id: 2, name: "Yeezy Slide", brand: "Adidas", price: 245 },
+        { id: 3, name: "Logo Hoodie", brand: "Balenciaga", price: 1050 },
+        { id: 4, name: "Jacket", brand: "Stone Island", price: 1490 },
+        { id: 5, name: "Box Logo T-Shirt", brand: "Supreme", price: 290 },
+        { id: 6, name: "Industrial Belt", brand: "Off-White", price: 520 }
+    ];
+
+    function getProductById(id) {
+        return products.find(p => p.id === parseInt(id));
+    }
+
+    const deliveryMethods = {
+        europochta: { name: "📮 Европочта", price: 8, freeFrom: 300 },
+        belpochta: { name: "📬 Белпочта", price: 6, freeFrom: null },
+        cdek: { name: "🚚 СДЭК", price: 12, freeFrom: 400 }
+    };
+    let currentDelivery = 'europochta';
+
+    const paymentMethods = {
+        erip: { name: "💳 ЕРИП" },
+        card: { name: "💳 Банковская карта" },
+        cash: { name: "💰 Наложенный платёж" }
+    };
+    let currentPayment = 'erip';
+
+    function getDeliveryPrice(totalPrice = 0) {
+        const method = deliveryMethods[currentDelivery];
+        if (!method) return 0;
+        if (method.freeFrom && totalPrice >= method.freeFrom) return 0;
+        return method.price;
+    }
+
+    let cart = [];
+
+    function loadCart() {
+        const saved = localStorage.getItem('yubash_cart');
+        if (saved) cart = JSON.parse(saved);
+        renderCart();
+        updateOrderSummary();
+    }
+
+    function saveCart() {
+        localStorage.setItem('yubash_cart', JSON.stringify(cart));
+        renderCart();
+        updateOrderSummary();
+        updateCartCount();
+    }
+
+    function getCartTotal() {
+        return cart.reduce((sum, item) => {
+            const product = getProductById(item.id);
+            return sum + (product ? product.price * item.quantity : 0);
+        }, 0);
+    }
+
+    function updateCartCount() {
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const countEl = document.getElementById('cartCount');
+        if (countEl) countEl.textContent = count;
+        window.dispatchEvent(new Event('storage'));
+    }
+
+    function updateQuantity(productId, delta) {
+        const item = cart.find(item => item.id === productId);
+        if (item) {
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            saveCart();
+        }
+    }
+
+    function removeItem(productId) {
+        cart = cart.filter(item => item.id !== productId);
+        saveCart();
+        showToast('🗑️ Товар удалён из корзины');
+    }
+
+    function clearCart() {
+        if (cart.length > 0 && confirm('Очистить всю корзину?')) {
+            cart = [];
+            saveCart();
+            showToast('🗑️ Корзина очищена');
+        }
+    }
+
+    function renderCart() {
+        const container = document.getElementById('cartItemsList');
+        const totalEl = document.getElementById('cartTotal');
+        
+        if (!container) return;
+        
+        if (cart.length === 0) {
+            container.innerHTML = '<div class="empty-cart">🛒 Корзина пуста<br><a href="catalog.html" class="btn-outline-gold" style="margin-top: 15px; display: inline-block;">Перейти в каталог</a></div>';
+            if (totalEl) totalEl.innerHTML = 'Итого: 0 BYN';
+            return;
+        }
+        
+        let html = '';
+        let total = 0;
+        
+        cart.forEach(item => {
+            const product = getProductById(item.id);
+            if (product) {
+                const itemTotal = product.price * item.quantity;
+                total += itemTotal;
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${product.name}</div>
+                            <div class="cart-item-brand">${product.brand}</div>
+                            <div class="cart-item-price">${product.price} BYN × ${item.quantity} = ${itemTotal} BYN</div>
+                        </div>
+                        <div class="cart-item-actions">
+                            <button onclick="updateQuantity(${product.id}, -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="updateQuantity(${product.id}, 1)">+</button>
+                            <button onclick="removeItem(${product.id})" class="btn-danger" style="background:#dc2626;">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+        
+        container.innerHTML = html;
+        if (totalEl) totalEl.innerHTML = `Итого: ${total} BYN`;
+    }
+
+    function renderDeliveryOptions() {
+        const container = document.getElementById('deliveryOptions');
+        if (!container) return;
+        
+        container.innerHTML = Object.entries(deliveryMethods).map(([key, method]) => `
+            <div class="delivery-option ${currentDelivery === key ? 'active' : ''}" data-delivery="${key}">
+                ${method.name}<br><small>${method.price ? method.price + ' BYN' : 'расчет'}</small>
+                ${method.freeFrom ? `<br><small style="font-size: 10px;">бесплатно от ${method.freeFrom} BYN</small>` : ''}
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.delivery-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.delivery-option').forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                currentDelivery = opt.getAttribute('data-delivery');
+                updateOrderSummary();
+            });
+        });
+    }
+
+    function renderPaymentOptions() {
+        const container = document.getElementById('paymentOptions');
+        if (!container) return;
+        
+        container.innerHTML = Object.entries(paymentMethods).map(([key, method]) => `
+            <div class="payment-option ${currentPayment === key ? 'active' : ''}" data-payment="${key}">
+                ${method.name}
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.payment-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                currentPayment = opt.getAttribute('data-payment');
+                updateOrderSummary();
+            });
+        });
+    }
+
+    function updateOrderSummary() {
+        const total = getCartTotal();
+        const deliveryPrice = getDeliveryPrice(total);
+        const finalTotal = total + deliveryPrice;
+        
+        const summaryDiv = document.getElementById('orderSummary');
+        if (summaryDiv) {
+            summaryDiv.innerHTML = `
+                <strong>Сумма товаров:</strong> ${total} BYN<br>
+                <strong>Доставка (${deliveryMethods[currentDelivery].name}):</strong> ${deliveryPrice === 0 ? 'бесплатно' : deliveryPrice + ' BYN'}<br>
+                <strong style="font-size: 1.2rem;">Итого к оплате:</strong> <span class="gold">${finalTotal} BYN</span>
+            `;
+        }
+    }
+
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = message;
+        toast.style.backgroundColor = isError ? '#dc2626' : '#d4af37';
+        toast.style.color = isError ? '#fff' : '#000';
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 4000);
+    }
+
+    async function sendOrderToTelegram(orderData) {
+        let cartItemsText = '';
+        if (orderData.cartItems && orderData.cartItems.length > 0) {
+            cartItemsText = orderData.cartItems.map(item => 
+                `  ${item.brand} ${item.name} - ${item.quantity} шт. × ${item.price} BYN = ${item.total} BYN`
+            ).join('\n');
+        }
+        
+        const message = `🛍️ *НОВЫЙ ЗАКАЗ В YuBash Store!*
+━━━━━━━━━━━━━━━━━━━━━
+
+👤 *Клиент:* ${orderData.name}
+📞 *Телефон:* ${orderData.phone}
+📧 *Email:* ${orderData.email || 'не указан'}
+
+━━━━━━━━━━━━━━━━━━━━━
+📦 *Состав заказа:*
+${cartItemsText}
+
+━━━━━━━━━━━━━━━━━━━━━
+💰 *Сумма товаров:* ${orderData.subtotal} BYN
+🚚 *Доставка:* ${orderData.deliveryPrice === 0 ? 'бесплатно' : orderData.deliveryPrice + ' BYN'}
+💳 *Оплата:* ${orderData.paymentName}
+
+━━━━━━━━━━━━━━━━━━━━━
+💎 *ИТОГО К ОПЛАТЕ:* ${orderData.totalPrice} BYN
+
+━━━━━━━━━━━━━━━━━━━━━
+🚚 *Способ доставки:* ${orderData.deliveryName}
+📍 *Адрес:* ${orderData.address}
+
+🔗 *Ссылка на товар:* ${orderData.productLink || 'не указана'}
+
+📝 *Комментарий:* ${orderData.comment || 'нет'}
+
+━━━━━━━━━━━━━━━━━━━━━
+🕐 *Время:* ${new Date(orderData.date).toLocaleString('ru-RU')}`;
+
+        try {
+            const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: TELEGRAM_CHAT_ID,
+                    text: message,
+                    parse_mode: 'Markdown'
+                })
+            });
+            const result = await response.json();
+            return result.ok;
+        } catch (error) {
+            console.error('Telegram ошибка:', error);
+            return false;
+        }
+    }
+
+    function initFormHandler() {
+        const form = document.getElementById('orderForm');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (!form) return;
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('fullname')?.value.trim();
+            const phone = document.getElementById('phone')?.value.trim();
+            const address = document.getElementById('address')?.value.trim();
+            const email = document.getElementById('email')?.value.trim();
+            const comment = document.getElementById('comment')?.value.trim();
+            const productLink = document.getElementById('productLink')?.value.trim();
+            
+            if (!name || !phone) {
+                showToast('❌ Пожалуйста, укажите имя и телефон', true);
+                return;
+            }
+            if (!address) {
+                showToast('❌ Укажите адрес доставки', true);
+                return;
+            }
+            
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = 'Отправка... <span class="loading"></span>';
+            submitBtn.disabled = true;
+            
+            const subtotal = getCartTotal();
+            const deliveryPrice = getDeliveryPrice(subtotal);
+            const totalPrice = subtotal + deliveryPrice;
+            
+            const cartItemsForOrder = cart.map(item => {
+                const product = getProductById(item.id);
+                return {
+                    name: product.name,
+                    brand: product.brand,
+                    price: product.price,
+                    quantity: item.quantity,
+                    total: product.price * item.quantity
+                };
+            });
+            
+            const orderData = {
+                name: name,
+                phone: phone,
+                email: email || 'не указан',
+                cartItems: cartItemsForOrder,
+                subtotal: subtotal,
+                deliveryName: deliveryMethods[currentDelivery].name,
+                deliveryPrice: deliveryPrice,
+                paymentName: paymentMethods[currentPayment].name,
+                address: address,
+                comment: comment || '',
+                productLink: productLink || '',
+                totalPrice: totalPrice,
+                date: new Date().toISOString()
+            };
+            
+            console.log('📦 Отправляем заказ:', orderData);
+            
+            const sent = await sendOrderToTelegram(orderData);
+            
+            if (sent) {
+                showToast('✅ Заказ оформлен! Менеджер свяжется с вами');
+                form.reset();
+                cart = [];
+                saveCart();
+                renderCart();
+                updateOrderSummary();
+            } else {
+                showToast('⚠️ Ошибка отправки! Заказ сохранён в консоли', true);
+                console.log('💾 Сохраните заказ вручную:', orderData);
+            }
+            
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCart();
+        renderDeliveryOptions();
+        renderPaymentOptions();
+        initFormHandler();
+        updateOrderSummary();
+        updateCartCount();
+        
+        console.log('✅ YuBash Store готов!');
+    });
+</script>
+</body>
+</html>
